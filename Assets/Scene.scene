@@ -1,0 +1,13 @@
+Binary Scene File - This is a placeholder for the Lens Studio scene file.
+This file should be opened and configured in Lens Studio.
+
+Scene Hierarchy:
+- Camera (with PlayerJumpDetector script)
+  - UI Canvas
+    - Score Text
+    - Timer Text
+    - Game Over Text
+    - High Score Text
+    - Combo Text
+- Game Manager (with GameController and ScoreManager scripts)
+- Floor Generator (with FloorTileGenerator script)

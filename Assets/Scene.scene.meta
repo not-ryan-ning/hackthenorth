@@ -1,0 +1,5 @@
+guid: 0a1ccb1a-fe88-4fbb-9883-e3af3c75fd99
+SceneSettingsComponent:
+  worldTracking: true
+  planeDetection: true
+  lightEstimation: true
