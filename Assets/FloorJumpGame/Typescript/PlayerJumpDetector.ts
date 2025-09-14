@@ -1,10 +1,10 @@
 @component
 export class PlayerJumpDetector extends BaseScriptComponent {
     @input
-    gameController: GameController;
+    gameController: ScriptComponent;
     
     @input
-    floorTileGenerator: FloorTileGenerator;
+    floorTileGenerator: ScriptComponent;
     
     @input
     jumpThreshold: number = 0.3;
@@ -36,7 +36,7 @@ export class PlayerJumpDetector extends BaseScriptComponent {
         const currentY = currentPosition.y;
         const yVelocity = currentY - this.lastYPosition;
         
-        if (!this.isJumping && yVelocity > this.jumpThreshold * event.deltaTime) {
+        if (!this.isJumping && yVelocity > this.jumpThreshold * event.getDeltaTime()) {
             this.startJump(currentPosition);
         }
         
@@ -86,15 +86,16 @@ export class PlayerJumpDetector extends BaseScriptComponent {
     }
     
     playLandingFeedback(success: boolean) {
-        if (global.deviceInfoSystem) {
-            const hapticFeedback = global.deviceInfoSystem.hapticFeedback;
-            if (hapticFeedback) {
+        try {
+            if (global.deviceInfoSystem && global.deviceInfoSystem.performHapticFeedback) {
                 if (success) {
-                    hapticFeedback.vibrate(HapticFeedbackType.Success);
+                    global.deviceInfoSystem.performHapticFeedback(HapticFeedbackType.Selection);
                 } else {
-                    hapticFeedback.vibrate(HapticFeedbackType.Error);
+                    global.deviceInfoSystem.performHapticFeedback(HapticFeedbackType.Notification);
                 }
             }
+        } catch (e) {
+            print("Haptic feedback not available");
         }
     }
     

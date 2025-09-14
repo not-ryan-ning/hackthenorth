@@ -1,7 +1,7 @@
 @component
 export class GameController extends BaseScriptComponent {
     @input
-    floorTileGenerator: FloorTileGenerator;
+    floorTileGenerator: ScriptComponent;
     
     @input
     scoreText: Text;
@@ -63,7 +63,7 @@ export class GameController extends BaseScriptComponent {
     onUpdate(event: UpdateEvent) {
         if (!this.isGameActive) return;
         
-        this.timeRemaining -= event.deltaTime;
+        this.timeRemaining -= event.getDeltaTime();
         
         if (this.timeRemaining <= 0) {
             this.timeRemaining = 0;
@@ -99,38 +99,28 @@ export class GameController extends BaseScriptComponent {
     }
     
     playSuccessEffect(tile: SceneObject) {
-        const originalScale = tile.getTransform().getLocalScale();
+        const transform = tile.getTransform();
+        const originalScale = transform.getLocalScale();
         const expandedScale = originalScale.uniformScale(1.2);
         
-        const tween = new TWEEN.Tween(tile.getTransform().getLocalScale())
-            .to(expandedScale, 0.2)
-            .easing(TWEEN.Easing.Bounce.Out)
-            .onComplete(() => {
-                new TWEEN.Tween(tile.getTransform().getLocalScale())
-                    .to(originalScale, 0.2)
-                    .start();
-            })
-            .start();
+        global.tweenManager.startTween(transform, "localScale", expandedScale, 0.2, "easeOutBounce", () => {
+            global.tweenManager.startTween(transform, "localScale", originalScale, 0.2, "easeInOutQuad");
+        });
     }
     
     playFailEffect(tile: SceneObject) {
-        const originalPosition = tile.getTransform().getWorldPosition();
+        const transform = tile.getTransform();
+        const originalPosition = transform.getWorldPosition();
         const shakeAmount = 0.1;
         
         const shake1 = originalPosition.add(new vec3(shakeAmount, 0, 0));
         const shake2 = originalPosition.add(new vec3(-shakeAmount, 0, 0));
         
-        new TWEEN.Tween(tile.getTransform())
-            .to({worldPosition: shake1}, 0.05)
-            .chain(
-                new TWEEN.Tween(tile.getTransform())
-                    .to({worldPosition: shake2}, 0.05)
-                    .chain(
-                        new TWEEN.Tween(tile.getTransform())
-                            .to({worldPosition: originalPosition}, 0.05)
-                    )
-            )
-            .start();
+        global.tweenManager.startTween(transform, "worldPosition", shake1, 0.05, "linear", () => {
+            global.tweenManager.startTween(transform, "worldPosition", shake2, 0.05, "linear", () => {
+                global.tweenManager.startTween(transform, "worldPosition", originalPosition, 0.05, "linear");
+            });
+        });
     }
     
     endGame() {

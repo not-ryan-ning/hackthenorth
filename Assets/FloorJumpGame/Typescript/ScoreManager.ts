@@ -107,18 +107,13 @@ export class ScoreManager extends BaseScriptComponent {
     
     playHighScoreAnimation() {
         if (this.highScoreText) {
-            const originalScale = this.highScoreText.getTransform().getLocalScale();
+            const transform = this.highScoreText.getTransform();
+            const originalScale = transform.getLocalScale();
             const expandedScale = originalScale.uniformScale(1.5);
             
-            new TWEEN.Tween(this.highScoreText.getTransform().getLocalScale())
-                .to(expandedScale, 0.3)
-                .easing(TWEEN.Easing.Elastic.Out)
-                .onComplete(() => {
-                    new TWEEN.Tween(this.highScoreText.getTransform().getLocalScale())
-                        .to(originalScale, 0.3)
-                        .start();
-                })
-                .start();
+            global.tweenManager.startTween(transform, "localScale", expandedScale, 0.3, "easeOutElastic", () => {
+                global.tweenManager.startTween(transform, "localScale", originalScale, 0.3, "easeInOutQuad");
+            });
         }
     }
     
