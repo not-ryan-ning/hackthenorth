@@ -23,20 +23,23 @@ An AR floor jumping game where players score points by jumping between colored f
 
 ## Setup Instructions
 
+### Method 1: Import Complete Project
+1. Open Lens Studio
+2. File > Open Project
+3. Navigate to `Floor Jump Game/FloorJumpGame.lsproj`
+4. The project will open with all components pre-configured
+
+### Method 2: Manual Setup
 1. Import the project into Lens Studio
-2. Create materials for red and green tiles
-3. Set up UI Text components for score, timer, and game over displays
-4. Attach scripts to appropriate SceneObjects:
-   - FloorTileGenerator to a root object
-   - GameController to the game manager
-   - PlayerJumpDetector to the camera
-   - ScoreManager to the score system
+2. Run the setup script: `Public/FloorJumpGame.js`
+3. Materials are pre-configured in `Resources/Materials/`
+4. All scripts will be automatically attached to the correct objects
 
 ## Configuration
 
 Adjust these parameters in the Inspector:
 - `gridWidth/gridHeight`: Size of the floor grid
-- `grteenTilePercentage`: Ratio of green to red tiles (0.3 = 30% green)
+- `greenTilePercentage`: Ratio of green to red tiles (0.3 = 30% green)
 - `gameDuration`: Length of each game session in seconds
 - `jumpThreshold`: Sensitivity for jump detection
 - `comboTimeout`: Time window for combo chains

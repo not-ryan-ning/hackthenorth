@@ -1,0 +1,12 @@
+{
+  "lens_studio_project": {
+    "version": "5.0",
+    "project_name": "Floor Jump Game",
+    "render_targets": ["Spectacles"],
+    "scene_config": {
+      "orthographic_camera": false,
+      "camera_type": "perspective",
+      "tracking_mode": "world"
+    }
+  }
+}

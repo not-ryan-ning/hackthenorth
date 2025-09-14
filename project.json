@@ -1,0 +1,109 @@
+{
+  "projectName": "Floor Jump Game",
+  "projectVersion": "1.0.0",
+  "lensStudioVersion": "5.0.0",
+  "description": "AR floor jumping game for Snapchat Spectacles",
+  "author": "HackTheNorth Team",
+  "targetPlatforms": ["Spectacles"],
+  "assets": {
+    "scripts": [
+      {
+        "path": "Assets/Scripts/FloorTileGenerator.ts",
+        "type": "typescript",
+        "component": "FloorTileGenerator"
+      },
+      {
+        "path": "Assets/Scripts/GameController.ts",
+        "type": "typescript",
+        "component": "GameController"
+      },
+      {
+        "path": "Assets/Scripts/PlayerJumpDetector.ts",
+        "type": "typescript",
+        "component": "PlayerJumpDetector"
+      },
+      {
+        "path": "Assets/Scripts/ScoreManager.ts",
+        "type": "typescript",
+        "component": "ScoreManager"
+      },
+      {
+        "path": "Public/FloorJumpGame.js",
+        "type": "javascript",
+        "autoRun": true
+      }
+    ],
+    "materials": [
+      {
+        "path": "Resources/Materials/RedTileMaterial.lsmat",
+        "name": "RedTileMaterial"
+      },
+      {
+        "path": "Resources/Materials/GreenTileMaterial.lsmat",
+        "name": "GreenTileMaterial"
+      }
+    ]
+  },
+  "sceneHierarchy": {
+    "rootObject": {
+      "name": "Root",
+      "children": [
+        {
+          "name": "Camera",
+          "components": ["Camera", "PlayerJumpDetector"],
+          "children": [
+            {
+              "name": "UICanvas",
+              "components": ["ScreenTransform"],
+              "children": [
+                {
+                  "name": "ScoreText",
+                  "components": ["Text", "ScreenTransform"]
+                },
+                {
+                  "name": "TimerText",
+                  "components": ["Text", "ScreenTransform"]
+                },
+                {
+                  "name": "GameOverText",
+                  "components": ["Text", "ScreenTransform"]
+                },
+                {
+                  "name": "HighScoreText",
+                  "components": ["Text", "ScreenTransform"]
+                },
+                {
+                  "name": "ComboText",
+                  "components": ["Text", "ScreenTransform"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GameManager",
+          "components": ["GameController", "ScoreManager"]
+        },
+        {
+          "name": "FloorGenerator",
+          "components": ["FloorTileGenerator"]
+        }
+      ]
+    }
+  },
+  "settings": {
+    "worldTracking": {
+      "enabled": true,
+      "planeDetection": true,
+      "lightEstimation": true
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": [0, -9.81, 0]
+    },
+    "rendering": {
+      "msaa": 2,
+      "hdr": false
+    }
+  }
+}
