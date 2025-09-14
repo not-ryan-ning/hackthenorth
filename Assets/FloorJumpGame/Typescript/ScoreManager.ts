@@ -109,10 +109,30 @@ export class ScoreManager extends BaseScriptComponent {
         if (this.highScoreText) {
             const transform = this.highScoreText.getTransform();
             const originalScale = transform.getLocalScale();
-            const expandedScale = originalScale.uniformScale(1.5);
             
-            global.tweenManager.startTween(transform, "localScale", expandedScale, 0.3, "easeOutElastic", () => {
-                global.tweenManager.startTween(transform, "localScale", originalScale, 0.3, "easeInOutQuad");
+            // Simple scale animation
+            let t = 0;
+            const duration = 0.6;
+            const updateEvent = this.createEvent("UpdateEvent");
+            
+            updateEvent.bind((event) => {
+                t += event.getDeltaTime();
+                const progress = Math.min(t / duration, 1);
+                
+                if (progress < 0.5) {
+                    // Scale up
+                    const scale = 1 + (0.5 * (progress * 2));
+                    transform.setLocalScale(originalScale.uniformScale(scale));
+                } else {
+                    // Scale back down
+                    const scale = 1.5 - (0.5 * ((progress - 0.5) * 2));
+                    transform.setLocalScale(originalScale.uniformScale(scale));
+                }
+                
+                if (progress >= 1) {
+                    transform.setLocalScale(originalScale);
+                    updateEvent.enabled = false;
+                }
             });
         }
     }

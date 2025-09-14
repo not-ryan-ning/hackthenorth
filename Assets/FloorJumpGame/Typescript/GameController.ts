@@ -1,7 +1,7 @@
 @component
 export class GameController extends BaseScriptComponent {
     @input
-    floorTileGenerator: ScriptComponent;
+    floorTileGenerator: any;
     
     @input
     scoreText: Text;
@@ -55,8 +55,8 @@ export class GameController extends BaseScriptComponent {
         this.isGameActive = true;
         this.updateEvent.enabled = true;
         
-        if (this.floorTileGenerator) {
-            this.floorTileGenerator.regenerateGrid();
+        if (this.floorTileGenerator && this.floorTileGenerator.api) {
+            this.floorTileGenerator.api.regenerateGrid();
         }
     }
     
@@ -101,10 +101,22 @@ export class GameController extends BaseScriptComponent {
     playSuccessEffect(tile: SceneObject) {
         const transform = tile.getTransform();
         const originalScale = transform.getLocalScale();
-        const expandedScale = originalScale.uniformScale(1.2);
         
-        global.tweenManager.startTween(transform, "localScale", expandedScale, 0.2, "easeOutBounce", () => {
-            global.tweenManager.startTween(transform, "localScale", originalScale, 0.2, "easeInOutQuad");
+        // Simple scale animation without external library
+        let t = 0;
+        const duration = 0.2;
+        const updateEvent = this.createEvent("UpdateEvent");
+        
+        updateEvent.bind((event) => {
+            t += event.getDeltaTime();
+            const progress = Math.min(t / duration, 1);
+            const scale = 1 + (0.2 * (1 - Math.pow(1 - progress, 3)));
+            transform.setLocalScale(originalScale.uniformScale(scale));
+            
+            if (progress >= 1) {
+                transform.setLocalScale(originalScale);
+                updateEvent.enabled = false;
+            }
         });
     }
     
@@ -113,13 +125,22 @@ export class GameController extends BaseScriptComponent {
         const originalPosition = transform.getWorldPosition();
         const shakeAmount = 0.1;
         
-        const shake1 = originalPosition.add(new vec3(shakeAmount, 0, 0));
-        const shake2 = originalPosition.add(new vec3(-shakeAmount, 0, 0));
+        let t = 0;
+        const duration = 0.15;
+        const updateEvent = this.createEvent("UpdateEvent");
         
-        global.tweenManager.startTween(transform, "worldPosition", shake1, 0.05, "linear", () => {
-            global.tweenManager.startTween(transform, "worldPosition", shake2, 0.05, "linear", () => {
-                global.tweenManager.startTween(transform, "worldPosition", originalPosition, 0.05, "linear");
-            });
+        updateEvent.bind((event) => {
+            t += event.getDeltaTime();
+            const progress = t / duration;
+            
+            if (progress < 0.33) {
+                transform.setWorldPosition(originalPosition.add(new vec3(shakeAmount, 0, 0)));
+            } else if (progress < 0.66) {
+                transform.setWorldPosition(originalPosition.add(new vec3(-shakeAmount, 0, 0)));
+            } else {
+                transform.setWorldPosition(originalPosition);
+                updateEvent.enabled = false;
+            }
         });
     }
     

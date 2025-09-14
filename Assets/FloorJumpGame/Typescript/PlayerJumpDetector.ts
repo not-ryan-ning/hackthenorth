@@ -1,10 +1,10 @@
 @component
 export class PlayerJumpDetector extends BaseScriptComponent {
     @input
-    gameController: ScriptComponent;
+    gameController: any;
     
     @input
-    floorTileGenerator: ScriptComponent;
+    floorTileGenerator: any;
     
     @input
     jumpThreshold: number = 0.3;
@@ -28,7 +28,7 @@ export class PlayerJumpDetector extends BaseScriptComponent {
     }
     
     onUpdate(event: UpdateEvent) {
-        if (!this.gameController || !this.gameController.isGameRunning()) {
+        if (!this.gameController || !this.gameController.api || !this.gameController.api.isGameRunning()) {
             return;
         }
         
@@ -68,11 +68,11 @@ export class PlayerJumpDetector extends BaseScriptComponent {
         
         print(`Jump ended - Distance: ${jumpDistance.toFixed(2)}, Height: ${jumpHeight.toFixed(2)}`);
         
-        if (this.floorTileGenerator) {
-            const tileInfo = this.floorTileGenerator.getTileAt(landingPosition);
+        if (this.floorTileGenerator && this.floorTileGenerator.api) {
+            const tileInfo = this.floorTileGenerator.api.getTileAt(landingPosition);
             
-            if (tileInfo && this.gameController) {
-                this.gameController.onPlayerLandOnTile(tileInfo);
+            if (tileInfo && this.gameController && this.gameController.api) {
+                this.gameController.api.onPlayerLandOnTile(tileInfo);
                 
                 if (tileInfo.isGreen) {
                     this.playLandingFeedback(true);
@@ -86,17 +86,9 @@ export class PlayerJumpDetector extends BaseScriptComponent {
     }
     
     playLandingFeedback(success: boolean) {
-        try {
-            if (global.deviceInfoSystem && global.deviceInfoSystem.performHapticFeedback) {
-                if (success) {
-                    global.deviceInfoSystem.performHapticFeedback(HapticFeedbackType.Selection);
-                } else {
-                    global.deviceInfoSystem.performHapticFeedback(HapticFeedbackType.Notification);
-                }
-            }
-        } catch (e) {
-            print("Haptic feedback not available");
-        }
+        // Haptic feedback is not available in current Lens Studio API
+        // This would need to be implemented when the API becomes available
+        print(success ? "Success landing!" : "Failed landing!");
     }
     
     isPlayerJumping(): boolean {

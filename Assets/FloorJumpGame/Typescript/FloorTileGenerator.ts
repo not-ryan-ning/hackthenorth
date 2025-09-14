@@ -57,8 +57,8 @@ export class FloorTileGenerator extends BaseScriptComponent {
         const tileObject = global.scene.createSceneObject("FloorTile");
         
         const meshVisual = tileObject.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-        meshVisual.setRenderMesh(this.createCubeMesh());
-        meshVisual.setMainMaterial(isGreen ? this.greenTileMaterial : this.redTileMaterial);
+        meshVisual.mesh = this.createCubeMesh();
+        meshVisual.mainMaterial = isGreen ? this.greenTileMaterial : this.redTileMaterial;
         
         const transform = tileObject.getTransform();
         transform.setWorldPosition(position);
@@ -106,7 +106,7 @@ export class FloorTileGenerator extends BaseScriptComponent {
     
     clearExistingTiles() {
         for (const tile of this.tiles) {
-            if (tile && tile.isValid()) {
+            if (tile && !tile.isNull) {
                 tile.destroy();
             }
         }
